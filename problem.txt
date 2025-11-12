@@ -1,0 +1,5 @@
+2025-11-12 15:28:02,260 - app.ai.strategy_generator - INFO - Generating strategy from description: Buy when price drops 10%, sell when it recovers 5%
+⏳ 20.0% - AI Generation: Sending request to AI              2025-11-12 15:28:02,260 - app.ai.gemini_client - INFO - Generating strategy code for description: Buy when price drops 10%, sell when it recovers 5%
+2025-11-12 15:28:30,569 - app.ai.gemini_client - WARNING - Code starts with partial word. Reconstructing from 'import' at position 19
+2025-11-12 15:28:30,570 - app.ai.gemini_client - INFO - Added missing 'import pandas as pd' to generated strategy code
+⏳ 40.0% - Code Fixing: Fixing structural issuesc

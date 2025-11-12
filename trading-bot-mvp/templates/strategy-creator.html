@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategy Creator - Trading Bot</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <!-- Include Plotly.js for strategy backtest charting -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        .strategy-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #dee2e6;
+            border-radius: 0.5rem;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            color: white;
+            z-index: 1050;
+            opacity: 0.9;
+        }
+        
+        .notification.info {
+            background-color: #0d6efd;
+        }
+        
+        .notification.success {
+            background-color: #198754;
+        }
+        
+        .notification.error {
+            background-color: #dc3545;
+        }
+        
+        .strategy-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #dee2e6;
+            margin-bottom: 0.5rem;
+            border-radius: 0.5rem;
+        }
+        
+        .strategy-info {
+            flex-grow: 1;
+        }
+        
+        .strategy-name {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        
+        .strategy-description {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-bottom: 0.25rem;
+        }
+        
+        .strategy-date {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+        
+        .strategy-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        textarea.code-input {
+            font-family: 'Courier New', monospace;
+            min-height: 300px;
+        }
+        
+        .param-input {
+            min-height: 200px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">📊 Trading Bot</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/strategies">Strategies</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/backtest">Backtest</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/dashboard">Trading</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Strategy Creation Panel -->
+            <div class="col-md-8">
+                <h2>Create New Strategy</h2>
+                
+                <!-- Natural Language Input Section -->
+                <div id="nl-input-section" class="strategy-section">
+                    <h4><i class="fas fa-robot"></i> Create from Natural Language</h4>
+                    <p class="text-muted">Describe your trading strategy in plain English, and our AI will generate the code.</p>
+                    
+                    <div class="mb-3">
+                        <label for="strategy-name-from-nl" class="form-label">Strategy Name (Optional)</label>
+                        <input type="text" class="form-control" id="strategy-name-from-nl" placeholder="e.g., Mean Reversion Pro">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="strategy-nl-description" class="form-label">Strategy Description</label>
+                        <textarea class="form-control" id="strategy-nl-description" rows="5" placeholder="e.g., When price drops more than 2% from 7-day average, buy. When price recovers by 3%, sell."></textarea>
+                        <div class="form-text">Be specific about timeframes, thresholds, and conditions.</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                        <button id="generate-strategy-btn" class="btn btn-primary me-md-2">
+                            <i class="fas fa-magic"></i> Generate Strategy
+                        </button>
+                        <button id="edit-manually-btn" class="btn btn-outline-secondary">
+                            <i class="fas fa-code"></i> Edit Manually
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Generated Strategy Section -->
+                <div id="generated-code-section" class="strategy-section" style="display: none;">
+                    <h4><i class="fas fa-file-code"></i> Generated Strategy</h4>
+                    
+                    <div class="mb-3">
+                        <label for="generated-strategy-name" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="generated-strategy-name" readonly>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="generated-strategy-description" class="form-label">Description</label>
+                        <textarea class="form-control" id="generated-strategy-description" rows="2" readonly></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="generated-strategy-code" class="form-label">Generated Code</label>
+                        <textarea class="form-control code-input" id="generated-strategy-code" readonly></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="generated-strategy-params" class="form-label">Parameters</label>
+                        <textarea class="form-control param-input" id="generated-strategy-params" readonly></textarea>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                        <button id="save-generated-btn" class="btn btn-success me-md-2">
+                            <i class="fas fa-save"></i> Save Strategy
+                        </button>
+                        <button id="regenerate-btn" class="btn btn-outline-warning">
+                            <i class="fas fa-sync-alt"></i> Regenerate
+                        </button>
+                        <button id="edit-manually-btn" class="btn btn-outline-secondary">
+                            <i class="fas fa-edit"></i> Edit Manually
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Manual Input Section -->
+                <div id="manual-input-section" class="strategy-section" style="display: none;">
+                    <h4><i class="fas fa-keyboard"></i> Manual Strategy Creation</h4>
+                    
+                    <div class="mb-3">
+                        <label for="strategy-name" class="form-label">Strategy Name</label>
+                        <input type="text" class="form-control" id="strategy-name" placeholder="Enter strategy name">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="strategy-description" class="form-label">Description</label>
+                        <textarea class="form-control" id="strategy-description" rows="2" placeholder="Describe your strategy..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="strategy-code" class="form-label">Strategy Code</label>
+                        <textarea class="form-control code-input" id="strategy-code" placeholder="Paste or write your Python strategy code here..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="strategy-params" class="form-label">Parameters (JSON format)</label>
+                        <textarea class="form-control param-input" id="strategy-params" placeholder='{"param1": "value1", "param2": "value2"}'></textarea>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                        <button id="save-strategy-btn" class="btn btn-success me-md-2">
+                            <i class="fas fa-save"></i> Save Strategy
+                        </button>
+                        <button id="test-strategy-btn" class="btn btn-outline-primary me-md-2">
+                            <i class="fas fa-vial"></i> Test Strategy
+                        </button>
+                        <button id="validate-strategy-btn" class="btn btn-info">
+                            <i class="fas fa-check-circle"></i> Validate Strategy
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Strategy List Panel -->
+            <div class="col-md-4">
+                <div class="strategy-section">
+                    <h4><i class="fas fa-list"></i> Existing Strategies</h4>
+                    <div id="strategy-list">
+                        <p>Loading strategies...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification container -->
+    <div id="notification-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/api-client.js"></script>
+    <script src="/static/js/strategy-creator.js"></script>
+</body>
+</html>

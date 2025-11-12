@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backtesting - AlgoDrift</title>
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/charts.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Include Plotly.js for interactive charting -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <header class="main-header">
+            <div class="logo">
+                <h1><i class="fas fa-chart-line"></i> AlgoDrift</h1>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="/"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="/strategies"><i class="fas fa-brain"></i> Strategies</a></li>
+                    <li><a href="/backtest"><i class="fas fa-chart-pie"></i> Backtesting</a></li>
+                    <li><a href="/trading"><i class="fas fa-trade-federation"></i> Live Trading</a></li>
+                    <li><a href="/data"><i class="fas fa-database"></i> Data</a></li>
+                </ul>
+            </nav>
+            <div class="user-info">
+                <span id="connection-status" class="status-indicator disconnected">●</span>
+                <span>Connected: No</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="backtest-interface">
+                <div class="card">
+                    <h2>Strategy Backtesting</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="backtest-strategy">Select Strategy</label>
+                            <select id="backtest-strategy" class="form-control">
+                                <option value="">Loading strategies...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="backtest-symbol">Trading Pair</label>
+                            <input type="text" id="backtest-symbol" value="BTC/USDT" placeholder="e.g., BTC/USDT">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="backtest-start">Start Date</label>
+                            <input type="date" id="backtest-start">
+                        </div>
+                        <div class="form-group">
+                            <label for="backtest-end">End Date</label>
+                            <input type="date" id="backtest-end">
+                        </div>
+                        <div class="form-group">
+                            <label for="backtest-capital">Initial Capital</label>
+                            <input type="number" id="backtest-capital" value="10000" step="0.01">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="run-backtest-btn">
+                        <i class="fas fa-play"></i> Run Backtest
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h2>Backtest Results</h2>
+                    <div id="backtest-results" style="display: none;">
+                        <div class="dashboard-grid">
+                            <div class="dashboard-card">
+                                <div class="card-title"><i class="fas fa-chart-line"></i> Total Return</div>
+                                <div class="card-value" id="total-return">0.00%</div>
+                                <div class="card-description">Overall strategy performance</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <div class="card-title"><i class="fas fa-percentage"></i> Win Rate</div>
+                                <div class="card-value" id="win-rate">0.00%</div>
+                                <div class="card-description">Percentage of winning trades</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <div class="card-title"><i class="fas fa-shapes"></i> Max Drawdown</div>
+                                <div class="card-value" id="max-drawdown">0.00%</div>
+                                <div class="card-description">Largest peak-to-trough decline</div>
+                            </div>
+                            <div class="dashboard-card">
+                                <div class="card-title"><i class="fas fa-coins"></i> Profit Factor</div>
+                                <div class="card-value" id="profit-factor">0.00</div>
+                                <div class="card-description">Gross profit / gross loss</div>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <div class="chart-controls">
+                                <div class="chart-symbol">Price & Equity Curve</div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <div id="price-equity-chart" style="width:100%; height:600px;"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-container" style="margin-top: 20px;">
+                            <div class="chart-controls">
+                                <div class="chart-symbol">Equity Curve Only</div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <div id="equity-curve-chart" style="width:100%; height:400px;"></div>
+                            </div>
+                        </div>
+                        
+                        <h3>Trade History</h3>
+                        <div id="trade-history">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Symbol</th>
+                                        <th>Side</th>
+                                        <th>Quantity</th>
+                                        <th>Entry Price</th>
+                                        <th>Exit Price</th>
+                                        <th>P&L</th>
+                                        <th>P&L %</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trades-tbody">
+                                    <tr><td colspan="8">No trades to show</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="backtest-placeholder" class="placeholder-text">
+                        <p>Run a backtest to see results here</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Backtest History</h2>
+                    <div id="backtest-history">
+                        <p>No previous backtests</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="main-footer">
+            <p>&copy; 2023 AlgoDrift. All rights reserved. | 
+               <span id="status-text">System status: Operational</span></p>
+        </footer>
+    </div>
+
+    <div id="notification-container"></div>
+
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/api-client.js"></script>
+    <script src="/static/js/backtest.js"></script>
+    <script>
+        // Initialize backtesting when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initBacktesting();
+        });
+    </script>
+</body>
+</html>

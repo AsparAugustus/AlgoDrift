@@ -1,0 +1,1 @@
+strategy-creator.js:139 Error generating strategy: Error: Failed to generate strategy: Strategy failed validation: Execution validation failed: Invalid return value: long. Expected 'BUY', 'SHORT', None, 'SELL', or 'HOLD'

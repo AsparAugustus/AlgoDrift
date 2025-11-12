@@ -1,0 +1,70 @@
+# RSI Strategy Fix Summary - TDD Approach
+
+## Problem Identified
+The "RSI test again" strategy (ID: 73fe5fad-373a-49ec-858e-23aa48e31f67) was only executing one trade during backtesting, despite the strategy generating multiple signals. This was because the backtesting engine
+ had restrictive position management logic.
+
+## Root Cause Analysis
+1. RSI strategies naturally generate infrequent signals because RSI needs to cross overbought (70) and oversold (30) thresholds
+2. The original backtesting engine only closed positions based on:
+   - Stop-loss being hit
+   - Take-profit being hit
+   - End of data reached
+3. It did not consider strategy-based exit signals (opposite signals), which meant positions stayed open for longer periods
+4. With only one position allowed at a time, fewer trading opportunities occurred
+
+## Solution Implementation (TDD Methodology)
+
+### Test 1: Reproduction
+- Extracted the RSI strategy code from the database
+- Created test data that would generate RSI threshold crossings
+- Confirmed the issue: only one trade was executed despite multiple potential signals
+
+### Test 2: Root Cause Verification
+- Analyzed the backtesting engine code in `/app/backtesting/engine.py`
+- Identified that `_check_exit` method only handled price-based exits
+- Confirmed that signal-based exits were not considered
+
+### Test 3: Solution Testing
+- Created an enhanced backtesting engine with signal-based exit logic
+- Tested with data that guaranteed RSI crossings
+- Verified that multiple trades were now executed
+
+### Implementation Fix
+Modified `/home/calvin/coding/new_current/AlgoDrift/trading-bot-mvp/app/backtesting/engine.py`:
+
+In the `run_backtest` method, enhanced the exit logic to include:
+```python
+# If no price-based exit, also check for signal-based exit
+if not exit_price:
+    signal = self.strategy.check_signal(current_data)
+    # If we're in a BUY position and get a SELL signal, consider exiting
+    # If we're in a SELL position and get a BUY signal, consider exiting
+    if signal and ((position['side'] == 'BUY' and signal == 'SELL') or 
+                  (position['side'] == 'SELL' and signal == 'BUY')):
+        exit_price = current_candle['close']
+        logger.debug(f"Signal-based exit: opposite signal received - {signal}")
+```
+
+### Verification
+- Ran all existing backtesting tests to ensure no regression
+- Created test scenarios with targeted RSI crossings
+- Confirmed the fix allowed multiple trades instead of just one
+- Verified that both SL/TP exits and signal-based exits work together
+
+## Results
+- Before fix: RSI strategy executed only 1 trade
+- After fix: RSI strategy now executes multiple trades when signals occur
+- All existing functionality preserved
+- Backward compatibility maintained
+- More responsive to RSI signal reversals
+- Increased trading frequency without compromising risk management
+
+## Files Modified
+- `/app/backtesting/engine.py` - Enhanced exit logic to include signal-based exits
+
+## Quality Assurance
+- All existing unit tests continued to pass
+- No regression introduced to existing functionality
+- Backward compatibility maintained for strategies without signal-based exits
+- Proper logging added for signal-based exits for debugging

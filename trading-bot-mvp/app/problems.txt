@@ -1,0 +1,14 @@
+2025-11-12 04:42:10,532 - app.strategies.validation - INFO - Strategy validation passed successfully
+2025-11-12 04:42:10,532 - app.api.strategy_validation - ERROR - Error in manual validation: 1 validation error for ValidateStrategyResponse
+gemini_analysis
+  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]
+    For further information visit https://errors.pydantic.dev/2.5/v/string_type
+INFO:     127.0.0.1:33042 - "POST /api/strategy-validation/validate HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:43420 - "GET /api/strategies/73fe5fad-373a-49ec-858e-23aa48e31f67 HTTP/1.1" 200 OK
+2025-11-12 04:42:29,513 - app.strategies.validation - INFO - Starting full validation process for strategy code
+2025-11-12 04:42:29,518 - app.data.fetcher - INFO - Loaded OHLCV from cache ./cache/BTC_USDT_1h.json
+2025-11-12 04:42:29,520 - app.strategies.validation - INFO - Strategy validation passed successfully
+2025-11-12 04:42:29,520 - app.api.strategy_validation - ERROR - Error in manual validation: 1 validation error for ValidateStrategyResponse
+gemini_analysis
+  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]
+    For further information visit https://errors.pydantic.dev/2.5/v/string_type

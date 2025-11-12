@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoDrift - Algorithmic Trading Bot</title>
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/charts.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div id="app">
+        <header class="main-header">
+            <div class="logo">
+                <h1><i class="fas fa-chart-line"></i> AlgoDrift</h1>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="/"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="/strategies"><i class="fas fa-brain"></i> Strategies</a></li>
+                    <li><a href="/backtest"><i class="fas fa-chart-pie"></i> Backtesting</a></li>
+                    <li><a href="/trading"><i class="fas fa-trade-federation"></i> Live Trading</a></li>
+                    <li><a href="/data"><i class="fas fa-database"></i> Data</a></li>
+                </ul>
+            </nav>
+            <div class="user-info">
+                <span id="connection-status" class="status-indicator disconnected">●</span>
+                <span>Connected: No</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div id="content-area">
+                {% block content %}
+                <div class="welcome-section">
+                    <h2>Welcome to AlgoDrift Trading Bot</h2>
+                    <p>Your algorithmic trading solution with mean reversion strategy.</p>
+                </div>
+                {% endblock %}
+            </div>
+        </main>
+
+        <footer class="main-footer">
+            <p>&copy; 2023 AlgoDrift. All rights reserved. | 
+               <span id="status-text">System status: Operational</span></p>
+        </footer>
+    </div>
+
+    <div id="notification-container"></div>
+
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/api-client.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        // Initialize the dashboard when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initDashboard();
+        });
+    </script>
+</body>
+</html>

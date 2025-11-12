@@ -1,0 +1,19 @@
+Perfect! Now I can see the issue clearly. The strategy is generating BUY signals continuously (30-36), but only executes 1 trade. This confirms the exact problem you've been experiencing. The issue is that
+  the signal-based exit is not working properly.
+
+  Looking at the output:
+   - The strategy generates multiple BUY signals (30-36)
+   - However, only 1 trade is executed
+   - This means the position opens but never closes based on signals
+
+  The problem is likely in the signal-based exit logic in the backtesting engine. Let me check if the strategy properly generates both BUY and SELL signals:
+
+  Looking at the test output more carefully, I see that the strategy only generates BUY signals but not SELL signals, which is why the position never gets closed. The RSI strategy should generate:
+   - BUY signals when RSI < 30 (oversold)
+   - SELL signals when RSI > 70 (overbought)
+
+
+   - Default max hold: 20 candles (position will be closed after this time even without opposite signal)     
+   this is a PROBLEMATIC logic to have. it's a cheap, band-aid solution!!!! 
+
+   

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategies - AlgoDrift</title>
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .validation-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85em;
+            margin-top: 5px;
+            padding: 3px 6px;
+            border-radius: 4px;
+            width: fit-content;
+        }
+        
+        .validation-status-valid {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .validation-status-invalid {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .validation-status-none {
+            background-color: #f0f0f0;
+            color: #6c757d;
+            border: 1px solid #ccc;
+        }
+        
+        .validation-icon {
+            font-weight: bold;
+        }
+        
+        .validation-details {
+            font-size: 0.8em;
+            margin-top: 2px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="main-header">
+            <div class="logo">
+                <h1><i class="fas fa-chart-line"></i> AlgoDrift</h1>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="/"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="/strategies"><i class="fas fa-brain"></i> Strategies</a></li>
+                    <li><a href="/backtest"><i class="fas fa-chart-pie"></i> Backtesting</a></li>
+                    <li><a href="/trading"><i class="fas fa-trade-federation"></i> Live Trading</a></li>
+                    <li><a href="/data"><i class="fas fa-database"></i> Data</a></li>
+                </ul>
+            </nav>
+            <div class="user-info">
+                <span id="connection-status" class="status-indicator disconnected">●</span>
+                <span>Connected: No</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="strategy-management">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2>Manage Trading Strategies</h2>
+                        <a href="/strategy-creator" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Create New Strategy
+                        </a>
+                    </div>
+                    
+                    <!-- Natural Language Input Section -->
+                    <div id="nl-input-section" class="nl-input-section">
+                        <h3>Create Strategy from Natural Language</h3>
+                        <div class="form-group">
+                            <label for="strategy-nl-description">Describe your strategy in plain English</label>
+                            <textarea id="strategy-nl-description" placeholder="Example: &quot;Buy Bitcoin when RSI drops below 30 and sell when it goes above 70&quot;" rows="5"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="strategy-name-from-nl">Strategy Name (optional)</label>
+                            <input type="text" id="strategy-name-from-nl" placeholder="Name for your strategy (optional)">
+                        </div>
+                        <button class="btn btn-primary" id="generate-strategy-btn">
+                            <i class="fas fa-magic"></i> Generate Strategy
+                        </button>
+                    </div>
+                    
+                    <!-- Generated Code Review Section (hidden by default) -->
+                    <div id="generated-code-section" class="generated-code-section" style="display:none;">
+                        <h3>Review Generated Strategy</h3>
+                        <div class="form-group">
+                            <label for="generated-strategy-name">Strategy Name</label>
+                            <input type="text" id="generated-strategy-name" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label for="generated-strategy-description">Description</label>
+                            <textarea id="generated-strategy-description" disabled rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="generated-strategy-code">Generated Code</label>
+                            <textarea id="generated-strategy-code" disabled rows="20"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="generated-strategy-params">Parameters</label>
+                            <textarea id="generated-strategy-params" disabled rows="5"></textarea>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-success" id="save-generated-btn">
+                                <i class="fas fa-save"></i> Save Strategy
+                            </button>
+                            <button class="btn btn-secondary" id="edit-manually-btn">
+                                <i class="fas fa-edit"></i> Edit Manually
+                            </button>
+                            <button class="btn btn-warning" id="regenerate-btn">
+                                <i class="fas fa-sync"></i> Regenerate
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Manual Code Input Section -->
+                    <div id="manual-input-section" class="manual-input-section">
+                        <h3>OR Create Strategy with Manual Code</h3>
+                        <div class="form-group">
+                            <label for="strategy-name">Strategy Name</label>
+                            <input type="text" id="strategy-name" placeholder="Enter strategy name">
+                        </div>
+                        <div class="form-group">
+                            <label for="strategy-description">Description</label>
+                            <textarea id="strategy-description" placeholder="Brief description of the strategy" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="strategy-code">Strategy Code (Python)</label>
+                            <textarea id="strategy-code" placeholder="Enter your strategy code here" rows="20"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="strategy-params">Parameters (JSON)</label>
+                            <textarea id="strategy-params" placeholder='{"param1": "value1", "param2": "value2"}' rows="5"></textarea>
+                        </div>
+                        <button class="btn btn-primary" id="save-strategy-btn">
+                            <i class="fas fa-save"></i> Save Strategy
+                        </button>
+                        <button class="btn btn-success" id="test-strategy-btn">
+                            <i class="fas fa-flask"></i> Test Strategy
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Saved Strategies</h2>
+                    <div class="strategy-list" id="strategy-list">
+                        <p>Loading strategies...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="main-footer">
+            <p>&copy; 2023 AlgoDrift. All rights reserved. | 
+               <span id="status-text">System status: Operational</span></p>
+        </footer>
+    </div>
+
+    <div id="notification-container"></div>
+
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/api-client.js"></script>
+    <script src="/static/js/strategy-creator.js"></script>
+    <script>
+        // Initialize strategy creator when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initStrategyCreator();
+        });
+    </script>
+</body>
+</html>

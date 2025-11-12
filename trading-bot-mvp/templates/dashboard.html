@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoDrift - Algorithmic Trading Bot</title>
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/charts.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div id="app">
+        <header class="main-header">
+            <div class="logo">
+                <h1><i class="fas fa-chart-line"></i> AlgoDrift</h1>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="/"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="/strategies"><i class="fas fa-brain"></i> Strategies</a></li>
+                    <li><a href="/backtest"><i class="fas fa-chart-pie"></i> Backtesting</a></li>
+                    <li><a href="/trading"><i class="fas fa-trade-federation"></i> Live Trading</a></li>
+                    <li><a href="/data"><i class="fas fa-database"></i> Data</a></li>
+                </ul>
+            </nav>
+            <div class="user-info">
+                <span id="connection-status" class="status-indicator disconnected">●</span>
+                <span>Connected: No</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div id="content-area">
+                <div class="welcome-section">
+                    <h2>Trading Dashboard</h2>
+                    <p>Your algorithmic trading solution with mean reversion strategy.</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-title"><i class="fas fa-chart-line"></i> Total Strategies</div>
+                        <div class="card-value" id="total-strategies">0</div>
+                        <div class="card-description">Active trading strategies</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-title"><i class="fas fa-wallet"></i> Active Positions</div>
+                        <div class="card-value" id="active-positions">0</div>
+                        <div class="card-description">Currently open positions</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-title"><i class="fas fa-bolt"></i> Status</div>
+                        <div class="card-value" id="connection-status-display">Disconnected</div>
+                        <div class="card-description">API Connection status</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-title"><i class="fas fa-coins"></i> Portfolio Value</div>
+                        <div class="card-value" id="portfolio-value">$10,000.00</div>
+                        <div class="card-description">Current portfolio value</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Active Strategies</h2>
+                    <div class="strategy-list" id="strategy-list">
+                        <p>Loading strategies...</p>
+                    </div>
+                    <button class="btn btn-primary" id="new-strategy-btn">
+                        <i class="fas fa-plus"></i> Create New Strategy
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h2>Market Overview</h2>
+                    <div class="chart-container">
+                        <div class="chart-controls">
+                            <div class="chart-symbol">BTC/USDT</div>
+                            <div class="chart-timeframe">
+                                <button class="timeframe-btn active">1H</button>
+                                <button class="timeframe-btn">4H</button>
+                                <button class="timeframe-btn">1D</button>
+                                <button class="timeframe-btn">1W</button>
+                            </div>
+                        </div>
+                        <div class="price-info">
+                            <div class="price-item">
+                                <div class="price-label">Current</div>
+                                <div class="price-value" id="current-price">$0.00</div>
+                            </div>
+                            <div class="price-item">
+                                <div class="price-label">24h Change</div>
+                                <div class="price-value price-change up" id="change-24h">+0.00%</div>
+                            </div>
+                            <div class="price-item">
+                                <div class="price-label">24h High</div>
+                                <div class="price-value" id="high-24h">$0.00</div>
+                            </div>
+                            <div class="price-item">
+                                <div class="price-label">24h Low</div>
+                                <div class="price-value" id="low-24h">$0.00</div>
+                            </div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <div id="candlestick-chart" class="candlestick-chart">Chart visualization area</div>
+                        </div>
+                        <div class="volume-chart">
+                            <div id="volume-chart">Volume chart area</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Recent Activity</h2>
+                    <div id="activity-feed">
+                        <p>No recent activity</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="main-footer">
+            <p>&copy; 2023 AlgoDrift. All rights reserved. | 
+               <span id="status-text">System status: Operational</span></p>
+        </footer>
+    </div>
+
+    <div id="notification-container"></div>
+
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/api-client.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        // Initialize the dashboard when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initDashboard();
+        });
+    </script>
+</body>
+</html>
