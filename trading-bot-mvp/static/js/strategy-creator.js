@@ -16,7 +16,7 @@ let strategyState = {
 async function initStrategyCreator() {
     console.log('Initializing strategy creator...');
     
-    // Load existing strategies
+    // Load existing strategies first to ensure page is ready
     await loadStrategies();
     
     // Set up event listeners
@@ -24,6 +24,15 @@ async function initStrategyCreator() {
     
     // Update strategy list
     renderStrategyList();
+    
+    // Set default strategy description after everything is loaded
+    // Use setTimeout to ensure it runs after all other initialization
+    setTimeout(() => {
+        const descriptionTextarea = document.getElementById('strategy-nl-description');
+        if (descriptionTextarea && !descriptionTextarea.value.trim()) {
+            descriptionTextarea.value = 'On 15-minute timeframe, buy when RSI drops below 30 (oversold), sell when RSI rises above 70 (overbought)';
+        }
+    }, 100); // Small delay to ensure DOM is fully ready
 }
 
 // Load strategies from API

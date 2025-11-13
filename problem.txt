@@ -1,5 +1,11 @@
-2025-11-12 15:28:02,260 - app.ai.strategy_generator - INFO - Generating strategy from description: Buy when price drops 10%, sell when it recovers 5%
-⏳ 20.0% - AI Generation: Sending request to AI              2025-11-12 15:28:02,260 - app.ai.gemini_client - INFO - Generating strategy code for description: Buy when price drops 10%, sell when it recovers 5%
-2025-11-12 15:28:30,569 - app.ai.gemini_client - WARNING - Code starts with partial word. Reconstructing from 'import' at position 19
-2025-11-12 15:28:30,570 - app.ai.gemini_client - INFO - Added missing 'import pandas as pd' to generated strategy code
-⏳ 40.0% - Code Fixing: Fixing structural issuesc
+Initial Clarification:
+/backtest is a GET endpoint for an HTML page, not an API endpoint. The API endpoint is intended to be /api/backtest. A GET request to /backtest returns a 200 status, but a POST request to /backtest returns a 405 (Method Not Allowed) error because there is no POST handler for that specific path, only GET.
+
+Debugging Step 1:
+The intended API endpoint is /api/backtest. Continue debugging by specifically testing a POST request to /api/backtest with the correct data format.
+
+Debugging Output & Analysis:
+The debug output indicates a "routing issue." Check the endpoint definition. There's a distinction between a 405 error (method isn't allowed) and a 404 error (path doesn't exist). Since I got 404 for /api/backtest, the path doesn't exist.
+
+Reconsideration:
+Reconsidering the approach. There's a distinction between the "API endpoint" and the "HTML page endpoint," suggesting the issue might be different than initially perceived. Double check by trying to make the correct call to the API endpoint.

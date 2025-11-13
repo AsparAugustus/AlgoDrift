@@ -4,12 +4,8 @@ TDD Tests for AI Strategy Generation Pipeline - API Endpoints
 import pytest
 from unittest.mock import Mock, patch
 from fastapi.testclient import TestClient
-import sys
-import os
 
-# Add the parent directory to sys.path so we can import app modules
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
+# Import app directly
 from app.main import app
 
 

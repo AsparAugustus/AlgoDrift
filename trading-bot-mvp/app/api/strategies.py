@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, BackgroundTasks
 from pydantic import BaseModel
 from typing import List, Dict, Optional
 import logging
+import uuid
 from app.ai.strategy_generator import StrategyGenerator
 from app.strategies.storage import StrategyStorage
 from app.strategies.validation import validate_strategy_code
@@ -46,7 +47,7 @@ async def create_strategy(strategy: StrategyCreate) -> Dict:
             params=strategy.params,
             description=strategy.description
         )
-        
+
         return {
             'id': strategy_id,
             'name': strategy.name,
@@ -58,17 +59,22 @@ async def create_strategy(strategy: StrategyCreate) -> Dict:
         logger.error(f"Error saving strategy: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to save strategy: {str(e)}")
 
-@router.post("/from_natural_language", status_code=201)
-async def create_strategy_from_nl(nl_strategy: StrategyNLCreate) -> Dict:
-    """Create strategy from natural language description using Gemini AI"""
+from fastapi import BackgroundTasks
+
+# For immediate response without waiting for AI processing
+import threading
+import time
+
+def run_nl_strategy_generation_task(description: str, strategy_name: Optional[str] = None):
+    """Background task function to run natural language strategy generation"""
     try:
         generator = StrategyGenerator()
-        result = generator.generate_strategy(nl_strategy.description)
-        
+        result = generator.generate_strategy(description, show_progress=False)
+
         # If a name was provided, use it instead of the generated one
-        if nl_strategy.name:
-            result['name'] = nl_strategy.name
-        
+        if strategy_name:
+            result['name'] = strategy_name
+
         # Save to database with the generated code
         strategy_id = storage.save_strategy(
             name=result['name'],
@@ -76,13 +82,45 @@ async def create_strategy_from_nl(nl_strategy: StrategyNLCreate) -> Dict:
             params=result.get('params', {}),
             description=result['description']
         )
-        
+
         result['id'] = strategy_id
         
         return result
     except Exception as e:
-        logger.error(f"Error generating strategy from NL: {e}")
-        raise HTTPException(status_code=500, detail=f"Failed to generate strategy: {str(e)}")
+        logger.error(f"Natural language strategy generation background task error: {e}")
+        raise
+
+def async_nl_strategy_generation(description: str, strategy_name: Optional[str] = None):
+    """Run strategy generation in a separate thread to ensure immediate return"""
+    def run_in_thread():
+        try:
+            run_nl_strategy_generation_task(description, strategy_name)
+        except Exception as e:
+            logger.error(f"Async strategy generation thread error: {e}")
+
+    thread = threading.Thread(target=run_in_thread)
+    thread.daemon = True  # Ensure thread doesn't block application shutdown
+    thread.start()
+    return f"async_task_{thread.ident}"
+
+@router.post("/from_natural_language", status_code=201)
+async def create_strategy_from_nl(nl_strategy: StrategyNLCreate) -> Dict:
+    """Create strategy from natural language description using AI with immediate response"""
+    # Create a task ID for the strategy generation
+    import uuid
+    task_id = f"nl_gen_{uuid.uuid4().hex[:12]}"
+    
+    # Run the AI strategy generation in a separate thread to ensure immediate return
+    async_nl_strategy_generation(nl_strategy.description, nl_strategy.name)
+    
+    # Return immediately without waiting for AI processing
+    return {
+        "id": task_id,
+        "name": nl_strategy.name or "Strategy Generation Task", 
+        "description": nl_strategy.description,
+        "status": "initiated",
+        "message": "Strategy generation initiated in background"
+    }
 
 @router.get("/{strategy_id}")
 async def get_strategy(strategy_id: str) -> Dict:
@@ -112,7 +150,7 @@ async def update_strategy(strategy_id: str, strategy: StrategyCreate) -> Dict:
         )
         if not success:
             raise HTTPException(status_code=404, detail="Strategy not found")
-        
+
         updated_strategy = storage.load_strategy(strategy_id)
         return updated_strategy
     except HTTPException:

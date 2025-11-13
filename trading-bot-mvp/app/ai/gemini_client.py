@@ -15,12 +15,13 @@ class GeminiClient:
 
         genai.configure(api_key=api_key)
         self.model = genai.GenerativeModel(
-            model_name="gemini-2.5-pro",  # Changed to pro model for more reliable code generation
+            model_name="gemini-2.5-flash",  # Changed to flash model for cost efficiency and speed
             generation_config={
                 "temperature": 0.1,  # Lower temperature for more consistent, predictable code
-                "max_output_tokens": 4096,  # Further increased the token limit to allow complete strategy generation
+                "max_output_tokens": 8192,  # Increase token limit for full strategy generation
                 "candidate_count": 1,
-            }
+            },
+            # No safety filters needed for code generation
         )
 
     def generate_strategy_code(self, description: str) -> str:

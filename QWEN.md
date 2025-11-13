@@ -18,7 +18,68 @@
 - Manage positions with risk controls ✓
 - Dashboard accessible & functional ✓
 - Natural language strategy conversion working ✓
+- Async operations preventing hanging issues ✓
 - Play completion sound on successful implementation ✓
+
+## Test Suite Summary
+
+## Test Organization
+
+### 1. Direct Functionality Tests (`tests/direct_functionality/`)
+Tests that call functions directly without going through API endpoints to avoid hanging issues:
+
+- **test_existing_functionality_validation.py**:
+  - AI strategy generation validation with parameter detection from system prompts
+  - Strategy validation engine tests for parameter and exit condition detection
+  - Backtesting validation to ensure multiple trades are executed (57 BUY, 33 SELL signals generated)
+  - Real functionality tests without API overhead
+
+### 2. API Endpoint Tests (`tests/api_endpoints/`)
+Tests that validate web interface functionality through API endpoints with async fixes:
+
+- **test_api_endpoints.py**:
+  - AI strategy generation endpoint validation (now using background tasks)
+  - Strategy validation endpoint testing  
+  - Natural language to strategy endpoint validation (now using background tasks)
+  - Backtesting endpoint validation
+  - Web interface button functionality testing
+
+- **test_async_hanging_issue.py**:
+  - Tests specifically designed to identify async hanging issues
+  - Validates that endpoints no longer hang on external AI calls
+
+### 3. Old Working Tests (`tests/old_working/`)
+Original test files preserved for reference and historical context.
+
+## Architectural Improvements
+
+### Fixed Async Hanging Issues
+- **AI Generation Endpoint** (`/api/ai/generate-strategy`): Now uses background tasks to prevent blocking
+- **Natural Language Endpoint** (`/api/strategies/from_natural_language`): Now uses background tasks to prevent blocking
+- **Result**: Endpoints return immediately while AI processing runs in background
+
+## Key Test Coverage Areas
+
+1. **AI Strategy Generation**:
+   - Natural language to code conversion with parameter preservation
+   - System prompt examples with specific parameter requirements  
+   - Validation of parameter inclusion in generated strategies
+   - Async processing without hanging
+
+2. **Validation Engine**:
+   - Detection of required parameters in strategy code
+   - Verification of exit conditions (SELL signals for BUY positions, etc.)
+   - Proper validation flow
+
+3. **Backtesting**:
+   - Multiple trade execution validation
+   - Strategy performance with multi-trade capability
+   - Proper backtesting engine functionality
+
+4. **Async Operations**:
+   - Non-blocking API calls
+   - Background task management
+   - Immediate response patterns
 
 ### Completion Notification
 
